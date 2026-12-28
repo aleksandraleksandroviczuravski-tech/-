@@ -1,0 +1,2 @@
+{"name":"lift-story","private":true,"scripts":{"sound":"python3 sound.py","render":"remotion render src/index.jsx Story out/video.mp4"},
+"dependencies":{"remotion":"4","@remotion/cli":"4","react":"19","react-dom":"19"}}
