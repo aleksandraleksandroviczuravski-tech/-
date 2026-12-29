@@ -21,18 +21,17 @@ export function hero() {
   mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), M('#ff5a2c', 0.6), [0, 0, 0], hat, [1.02, 0.86, 1.0]);
   mesh(tor(1.0, 0.13), M('#d93d16', 0.7), [0, 0.02, 0], hat, [1.01, 0.99, 1], [Math.PI / 2, 0, 0]);
   mesh(sph(1), M('#fff1c9', 0.9), [0, 0.94, 0], hat, 0.24);
-  const eyes = [-1, 1].map((s) => eye(head, [s * 0.37, 0.06, 0.78], 0.31, {red: true, lid: '#ef9f8a'}));
-  [-1, 1].forEach((s) => mesh(tor(0.22, 0.018, Math.PI * 0.7), M('#c4787e', 0.6), [s * 0.37, -0.26, 0.95], head, [1, 0.5, 1], [0.25, 0, Math.PI * 1.15]));
+  const eyes = [-1, 1].map((s) => eye(head, [s * 0.37, 0.06, 0.78], 0.31, {iris: '#4a7fd0', lid: '#f0ac8e'}));
   const brows = [-1, 1].map((s) => mesh(cap(0.05, 0.28), M('#c98a20'), [s * 0.38, 0.47, 0.92], head, null, [0, 0, Math.PI / 2]));
   const mo = mouth(head, [0, -0.55, 0.82], 0.24);
   const crown = grp(hat, [0, 0.95, 0]); crown.visible = false;
   const pel = pelmen(); pel.scale.setScalar(0.62); crown.add(pel); pel.position.y = 0.05;
   Object.assign(g, {head, body, arms, legs, eyes, mo, hat, brows, crown, scarf});
-  g.pose = (t, {talk = 0, close = 0.38, lx = 0, ly = 0, arm = 'down', walk = 0, uneven = 0.14} = {}) => {
+  g.pose = (t, {talk = 0, close = 0.1, lx = 0, ly = 0, arm = 'down', walk = 0} = {}) => {
     body.position.y = Math.abs(Math.sin(t * 9)) * 0.14 * walk + Math.sin(t * 2.6) * 0.025;
     head.rotation.set(Math.sin(t * 1.7) * 0.05, Math.sin(t * 1.1) * 0.09, Math.sin(t * 1.35) * 0.09);
     const blink = (t % 2.9) < 0.14 ? 1 : 0;
-    eyes[0].set(Math.max(blink, close - uneven), lx + Math.sin(t * 0.9) * 0.2, ly, 1); eyes[1].set(Math.max(blink, close + uneven), lx - Math.sin(t * 1.3) * 0.2, ly, 0.75);
+    const c = close > 0.9 ? close : Math.min(close, 0.16); eyes.forEach((e) => e.set(Math.max(blink, c), lx * 0.5, ly * 0.5));
     mo.set(talk);
     const A = {down: [-0.25, 0.25], up: [-2.6, 2.6], wide: [-1.6, 1.6], hold: [-0.9, 0.9], cheer: [-2.3 - Math.sin(t * 9) * 0.3, 2.3 + Math.sin(t * 9) * 0.3]}[arm];
     arms.forEach((a, i) => { a.rotation.z = A[i] + Math.sin(t * 3 + i) * 0.07; a.rotation.x = arm === 'hold' ? -1.1 : Math.sin(t * 9 + i * Math.PI) * 0.7 * walk; });
@@ -41,11 +40,11 @@ export function hero() {
   return g;
 }
 
-const face = (parent, {y = 0, z = 0.5, r = 0.2, dx = 0.26, my = -0.35, mw = 0.2, iris = '#7a3fd0', lid = '#e8a', brow = '#3a2030', red = true} = {}) => {
+const face = (parent, {y = 0, z = 0.5, r = 0.2, dx = 0.26, my = -0.35, mw = 0.2, iris = '#7a3fd0', lid = '#e8a', brow = '#3a2030', red = false} = {}) => {
   const eyes = [-1, 1].map((s) => eye(parent, [s * dx, y, z], r, {iris, lid, red}));
   const brows = [-1, 1].map((s) => mesh(cap(r * 0.2, r * 1.3), M(brow), [s * dx, y + r * 1.4, z + r * 0.5], parent, null, [0, 0, Math.PI / 2]));
   const mo = mouth(parent, [0, y + my, z + r * 0.45], mw);
-  return (t, {talk = 0, angry = 0, close = 0.15, lx = 0, ly = 0} = {}) => { const blink = (t % 3.3) < 0.12 ? 1 : 0; eyes.forEach((e) => e.set(Math.max(blink, close), lx, ly)); brows.forEach((b, i) => { b.rotation.z = Math.PI / 2 + (i ? 1 : -1) * angry * 0.45; b.position.y = y + r * 1.4 - angry * r * 0.3; }); mo.set(talk); };
+  return (t, {talk = 0, angry = 0, close = 0.15, lx = 0, ly = 0} = {}) => { const blink = (t % 3.3) < 0.12 ? 1 : 0; const c = close > 0.9 ? close : Math.min(close, 0.16); eyes.forEach((e) => e.set(Math.max(blink, c), lx * 0.5, ly * 0.5)); brows.forEach((b, i) => { b.rotation.z = Math.PI / 2 + (i ? 1 : -1) * angry * 0.45; b.position.y = y + r * 1.4 - angry * r * 0.3; }); mo.set(talk); };
 };
 
 export function cat() {
@@ -70,7 +69,7 @@ export function kassa() {
   const head = grp(g, [0, 2.75, -0.3]);
   mesh(box(2.1, 1.65, 0.5, 0.2), M('#e8334a', 0.3), [0, 0, 0], head);
   mesh(box(1.8, 1.35, 0.1, 0.05), M('#163247', 0.15), [0, 0, 0.25], head);
-  const f = face(head, {y: 0.2, z: 0.3, r: 0.25, dx: 0.38, my: -0.58, mw: 0.34, iris: '#19c4d8', lid: '#163247', brow: '#ffd03d', red: true});
+  const f = face(head, {y: 0.2, z: 0.3, r: 0.25, dx: 0.38, my: -0.58, mw: 0.34, iris: '#19c4d8', lid: '#163247', brow: '#ffd03d', red: false});
   const lamp = mesh(sph(1), new THREE.MeshStandardMaterial({color: '#3f3', emissive: '#0c0'}), [0.8, 1.05, 0], head, 0.17);
   mesh(cyl(0.05, 0.05, 0.4), M('#7a8098'), [0.8, 0.85, 0], head);
   plane(sign(['КАССА', 'САМООБСЛУЖИВАНИЯ'], {size: 56, w: 640, h: 200}), 1.7, 0.53, [0, 0.8, 0.615], g);
@@ -129,7 +128,7 @@ export function galya() {
   mesh(sph(1), M(SKIN, 0.45), [0, 0, 0], head, [0.82, 0.8, 0.78]);
   for (let i = 0; i < 46; i++) { const a = rnd(i) * Math.PI * 2, y = 0.3 + rnd(i + 40) * 0.6, rr = Math.sqrt(1 - y * y); if (Math.cos(a) > 0.3 && y < 0.62) continue; mesh(sph(1), M(i % 2 ? '#9a3a1e' : '#b84a22'), [Math.sin(a) * rr * 0.85, y * 0.84, Math.cos(a) * rr * 0.8], head, 0.2); }
   mesh(sph(1), M('#b84a22'), [0, 1.05, -0.1], head, 0.36);
-  const f = face(head, {y: 0.02, z: 0.62, r: 0.2, dx: 0.3, my: -0.42, mw: 0.2, iris: '#4a7a3a', lid: '#d99a9a', brow: '#7a2b18'});
+  const f = face(head, {y: 0.02, z: 0.62, r: 0.2, dx: 0.3, my: -0.42, mw: 0.2, iris: '#4a7a3a', lid: '#f0ac8e', brow: '#7a2b18'});
   [-1, 1].forEach((s) => mesh(tor(0.25, 0.028), M('#1d1730', 0.2), [s * 0.3, 0.02, 0.86], head)); mesh(cyl(0.02, 0.02, 0.12), M('#1d1730'), [0, 0.02, 0.87], head, null, [0, 0, Math.PI / 2]);
   mesh(sph(1), M('#f09a80'), [0, -0.18, 0.79], head, [0.11, 0.1, 0.1]);
   const key = mesh(box(0.14, 0.45, 0.06, 0.03), M('#ffd03d', 0.2, {metalness: 0.8}), [0, -0.98, 0.1], arms[1]);

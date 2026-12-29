@@ -19,13 +19,26 @@ def vox(t0,dur,base,v=.2,rate=.11,form=900):
         d=g.uniform(.6,1.1)*rate; t=tm(d); f=base*g.uniform(.8,1.3); ph=np.cumsum(f*(1+.15*np.sin(np.pi*t/d)))/R
         s=sum(np.sin(2*np.pi*k*ph)*np.exp(-((k*base-form*g.uniform(.7,1.4))/600)**2) for k in range(1,9))
         add(x,v*s/(np.max(np.abs(s))+1e-9)*np.sin(np.pi*t/d)); x+=d+.02
-# музыка: прыгучий бас, клэпы и плинки
-bpm=128; b=60/bpm; bass=[110,110,165,147,98,98,147,131]; mel=[440,0,554,659,0,554,440,0,392,0,494,587,0,494,392,0]
-for k in range(int(a0/30/(b/2))):
-    t0=k*b/2; end=a0/30
-    if k%2==0: t=tm(.22); f=bass[(k//2)%8]; add(t0,.22*np.tanh(2.5*np.sin(2*np.pi*f*t))*np.exp(-9*t),mus); add(t0,boom(.3,.18),mus)
-    else: add(t0,click(.14,60),mus)
-    if mel[k%16]: t=tm(.18); add(t0,.09*(np.sin(2*np.pi*mel[k%16]*t)+.4*np.sin(4*np.pi*mel[k%16]*t))*np.exp(-16*t),mus)
+# музыка: свой синт-поп 80-х
+MUSIC=int(__import__('os').environ.get('MUSIC','1'))
+bpm=130; b=60/bpm
+def saw(f,t): return sum(np.sin(2*np.pi*f*k*t)/k for k in range(1,8))*.6
+def mf(m): return 440*2**((m-69)/12)
+chords=[(45,(57,60,64)),(41,(57,60,65)),(48,(55,60,64)),(43,(55,59,62))]
+hook=[[76,0,76,74,72,0,69,72],[77,0,76,74,72,0,74,0],[79,0,79,76,72,74,76,0],[74,0,71,74,79,77,76,74]]
+if MUSIC:
+    for bar in range(int(a0/30/(4*b))+1):
+        root,ch=chords[bar%4]; t0=bar*4*b
+        t=tm(4*b); add(t0,.035*sum(saw(mf(n),t)+saw(mf(n)*1.006,t) for n in ch)*env(t,4*b,.08,.1),mus)
+        for k in range(8):
+            u=t0+k*b/2; t=tm(b/2*.9); add(u,.17*np.tanh(1.8*saw(mf(root+(12 if k%2 else 0)),t))*np.exp(-6*t),mus)
+            n=hook[bar%4][k]
+            if n and bar>=2:
+                t=tm(b*.55); l=.085*(saw(mf(n),t)+np.sin(2*np.pi*mf(n)*2*t)*.3)*env(t,b*.55,.008,.08); add(u,l,mus); add(u+b*.75,l*.3,mus)
+            add(u+b/4,click(.07,160),mus)
+        for k in range(4):
+            u=t0+k*b; add(u,boom(.55,.22),mus)
+            if k%2: t=tm(.22); add(u,.28*(g.standard_normal(len(t))*np.exp(-22*t)+.4*np.sin(2*np.pi*190*t)*np.exp(-18*t)),mus)
 for i,s in enumerate(S):
     t0=st[s['id']][0]; add(t0,boom(.55)); i and add(t0-.13,whoosh(.3))
     for c in s.get('top',[]): add(t0+c[0],slide(500,1100,.12,.16))
@@ -64,5 +77,5 @@ add(T('wake')+2.4,slide(200,1000,.2,.35)); add(T('wake')+2.4,boom(.8)); vox(T('w
 mus[int((T('wake'))*R):int((T('wake')+2.4)*R)]*=0.08
 for k,f in enumerate([523,659,784,1047,1319]): add(T('finale')+k*.12,beep(f,.35,.2))
 vox(T('finale')+.5,1.4,210,.26); add(T('finale')+2.3,slide(500,120,.8,.25,20))
-y=np.tanh((a+mus*.55)*1.15)*.92; y[-int(.25*R):]*=np.linspace(1,0,int(.25*R))
-w=wave.open('out/sound.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((y*32767).astype(np.int16).tobytes()); w.close()
+y=np.tanh((a*(.75 if MUSIC else 1)+mus*.8)*1.1)*.92; y[-int(.25*R):]*=np.linspace(1,0,int(.25*R))
+w=wave.open('out/sound.wav' if MUSIC else 'out/sfx.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((y*32767).astype(np.int16).tobytes()); w.close()

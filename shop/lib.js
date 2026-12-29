@@ -23,14 +23,14 @@ export const eye = (parent, p, r, {iris = '#3f9a55', lid = '#f3b291', red = fals
   const g = grp(parent, p);
   mesh(sph(1), red ? new THREE.MeshStandardMaterial({map: veins, roughness: 0.15}) : M('#ffffff', 0.15), [0, 0, 0], g, r);
   const look = grp(g);
-  mesh(sph(1), M(iris, 0.2), [0, 0, r * 0.82], look, [r * 0.46, r * 0.46, r * 0.24]);
+  mesh(sph(1), M(iris, 0.2), [0, 0, r * 0.82], look, [r * 0.5, r * 0.5, r * 0.24]);
   const pup = mesh(sph(1), M('#0d0a12', 0.1), [0, 0, r * 1.0], look, [r * 0.24, r * 0.24, r * 0.12]);
   mesh(sph(1), new THREE.MeshBasicMaterial({color: '#fff'}), [r * 0.15, r * 0.18, r * 1.1], look, r * 0.09);
   const half = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2);
   const top = mesh(half, M(lid, 0.45, {side: THREE.DoubleSide}), [0, 0, 0], g, r * 1.07);
   const bot = mesh(half, M(lid, 0.45, {side: THREE.DoubleSide}), [0, 0, 0], g, r * 1.06);
   // close: 0 открыт, 1 закрыт
-  g.set = (close, lx = 0, ly = 0, pupil = 1) => { top.rotation.x = -0.55 + Math.min(1, close) * 2.12; bot.rotation.x = Math.PI + 0.55 - Math.max(0, close - 0.5) * 1.0; look.rotation.set(-ly * 0.4, lx * 0.4, 0); pup.scale.setScalar(r * 0.24 * pupil); pup.scale.z = r * 0.12; };
+  g.scale.z = 0.82; g.set = (close, lx = 0, ly = 0) => { const pupil = 1; top.rotation.x = -0.92 + Math.min(1, close) * 2.49; bot.rotation.x = Math.PI + 0.78 - Math.max(0, close - 0.5) * 1.46; look.rotation.set(-ly * 0.4, lx * 0.4, 0); pup.scale.setScalar(r * 0.24 * pupil); pup.scale.z = r * 0.12; };
   g.set(0.1); return g;
 };
 export const mouth = (parent, p, w) => { const g = grp(parent, p); const hole = mesh(sph(1), M('#5a1523', 0.6), [0, 0, 0], g, [w, w * 0.2, w * 0.35]); const tongue = mesh(sph(1), M('#e8637a', 0.35), [0, -w * 0.1, w * 0.12], g, [w * 0.62, w * 0.14, w * 0.3]); const lip = mesh(tor(1, 0.17), M('#c9566a', 0.3), [0, 0, w * 0.12], g, [w, w * 0.2, w * 0.6]);
